@@ -1,0 +1,74 @@
+name: 'Setup Rattle (unofficial)'
+description: 'Install a precompiled, community-built Rattle toolchain and configure Bazel. No compiler bootstrap.'
+author: 'rattle-tools'
+branding:
+  icon: 'package'
+  color: 'gray-dark'
+
+inputs:
+  version:
+    description: 'Toolchain version, e.g. 0.1.0 (a release of rattle-tools/rattle-toolchain, tag v<version>).'
+    required: false
+    default: '0.1.0'
+  sha256:
+    description: 'Expected SHA-256 of the archive. Overrides the checksum pinned in this action.'
+    required: false
+    default: ''
+  repository:
+    description: 'Repository that hosts the release archives.'
+    required: false
+    default: 'rattle-tools/rattle-toolchain'
+  install-bazel:
+    description: 'Install the Bazel version the toolchain was built with (checksum verified) and put it on PATH.'
+    required: false
+    default: 'true'
+  cache:
+    description: 'Cache the extracted toolchain with actions/cache.'
+    required: false
+    default: 'true'
+  download-url:
+    description: 'Base URL of the archive directory (testing only). Default: https://github.com/<repository>/releases/download/v<version>'
+    required: false
+    default: ''
+
+outputs:
+  rattle-home:
+    description: 'Directory of the installed toolchain (also exported as RATTLE_HOME).'
+    value: ${{ steps.install.outputs.rattle-home }}
+  version:
+    description: 'Installed toolchain version.'
+    value: ${{ steps.install.outputs.version }}
+  cache-hit:
+    description: 'Whether the toolchain came from the cache.'
+    value: ${{ steps.install.outputs.cache-hit }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check platform
+      shell: bash
+      env:
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
+      run: ${{ github.action_path }}/scripts/check-platform.sh
+
+    - name: Restore toolchain cache
+      id: cache
+      if: inputs.cache == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.tool_cache }}/rattle/${{ inputs.version }}
+        key: setup-rattle-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ hashFiles(format('{0}/checksums.txt', github.action_path)) }}
+
+    - name: Install Rattle toolchain
+      id: install
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_SHA256: ${{ inputs.sha256 }}
+        INPUT_REPOSITORY: ${{ inputs.repository }}
+        INPUT_INSTALL_BAZEL: ${{ inputs.install-bazel }}
+        INPUT_DOWNLOAD_URL: ${{ inputs.download-url }}
+        INSTALL_ROOT: ${{ runner.tool_cache }}/rattle
+        ACTION_PATH: ${{ github.action_path }}
+      run: ${{ github.action_path }}/scripts/install.sh

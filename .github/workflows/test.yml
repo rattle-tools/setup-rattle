@@ -1,0 +1,55 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x -S warning scripts/*.sh tests/*.sh
+
+  platform-rejection:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup
+        continue-on-error: true
+        uses: ./
+      - name: Must have failed
+        shell: bash
+        run: '[ "${{ steps.setup.outcome }}" = failure ]'
+
+  # Requires the v0.1.0 release of rattle-tools/rattle-toolchain to be published.
+  consumer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          version: '0.1.0'
+      - name: Build an independent project
+        working-directory: tests/consumer
+        run: |
+          bazel build //...
+          test "$(bazel-bin/hello)" = "Hello from Rattle"
+
+  bad-checksum:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup
+        continue-on-error: true
+        uses: ./
+        with:
+          version: '0.1.0'
+          sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+          cache: 'false'
+      - run: '[ "${{ steps.setup.outcome }}" = failure ]'

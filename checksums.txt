@@ -1,0 +1,3 @@
+# SHA-256 of release archives, pinned in this action. Format: sha256sum output.
+# Versions not listed here fall back to the checksum asset of the release (see README).
+94dc2f19f27feeee0e90350d67dbfc0f532b18d9d28e5c50a3641145bb983963  rattle-0.1.0-linux-x86_64.tar.gz
