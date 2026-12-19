@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+- Use the latest `actions/cache` (v6) inside the action, and `actions/checkout` v7 in the test workflow.
+  No change to inputs or behavior.
+
 ## 1.0.2
 - Rename the action to "Install Rattle Toolchain (community)" because the Marketplace rejected
   "Setup Rattle (unofficial)" as a duplicate name. The repository and `uses:` path are unchanged.

@@ -10,7 +10,7 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck -x -S warning scripts/*.sh tests/*.sh
 
   platform-rejection:
@@ -19,7 +19,7 @@ jobs:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: setup
         continue-on-error: true
         uses: ./
@@ -31,7 +31,7 @@ jobs:
   consumer:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./
         with:
           version: '0.1.0'
@@ -44,7 +44,7 @@ jobs:
   bad-checksum:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: setup
         continue-on-error: true
         uses: ./

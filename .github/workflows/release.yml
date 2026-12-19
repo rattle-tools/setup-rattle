@@ -9,7 +9,7 @@ jobs:
   major-tag:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Update major tag
         run: |
           major=${GITHUB_REF_NAME%%.*}
