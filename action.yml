@@ -1,4 +1,4 @@
-name: 'Setup Rattle (unofficial)'
+name: 'Install Rattle Toolchain (community)'
 description: 'Install a precompiled, community-built Rattle toolchain and configure Bazel. No compiler bootstrap.'
 author: 'rattle-tools'
 branding:

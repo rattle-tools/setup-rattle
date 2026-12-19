@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+- Rename the action to "Install Rattle Toolchain (community)" because the Marketplace rejected
+  "Setup Rattle (unofficial)" as a duplicate name. The repository and `uses:` path are unchanged.
+
 ## 1.0.1
 - Fix: the cache key used `hashFiles` on the action's own directory, which GitHub rejects, so every
   run with the default `cache: true` failed. The key now uses the version and `sha256` input.
