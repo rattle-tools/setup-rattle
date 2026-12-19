@@ -32,14 +32,44 @@ The action adds `--override_module=rattle=<toolchain>/rattle` to `~/.bazelrc`, s
 | `sha256` | pinned | Expected archive SHA-256. Overrides `checksums.txt`. |
 | `repository` | `rattle-tools/rattle-toolchain` | Release host. |
 | `install-bazel` | `true` | Install checksum-verified Bazel matching the toolchain. |
-| `cache` | `true` | Cache the extracted toolchain (`actions/cache`). |
+| `stdlib` | `false` | Prebuild the standard library (no proofs, cached) so `rattle-run`, `rattle-build` and `rattle-check` work unproved right away. Toolchain 0.2.0 and later. Needs `install-bazel`. |
+| `cache` | `true` | Cache the extracted toolchain (`actions/cache`). The key includes the archive's SHA-256. |
 
 Outputs: `rattle-home`, `version`, `cache-hit`. The action also exports `RATTLE_HOME` and puts
 `rattle` (and `bazel`) on `PATH`.
 
+## The `rattle-run` / `rattle-build` / `rattle-check` commands (0.2.0 and later)
+
+The 0.2.0 archive ships these wrappers and the action puts them on `PATH`. `rattle-check --proved DIR` verifies proofs through Bazel
+with nothing else to configure. Add `stdlib: 'true'` and unproved builds work too:
+
+```yaml
+- uses: rattle-tools/setup-rattle@v1
+  with:
+    version: '0.2.0'
+    stdlib: 'true'
+- run: rattle-run hello.rs                 # unproved, announced as such
+- run: rattle-check --proved my-crate      # proof verification
+```
+
+## Image variants are for containers, not for this action
+
+The Docker images come in three variants (`slim`: unproved only, `full`: proofs offline, `dev`: Bazel and the source tree). This action
+installs the archive on the runner and has no variant input. To use an image variant in a job, run the job in a container:
+
+```yaml
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    container: ghcr.io/rattle-tools/rattle:full
+    steps:
+      - uses: actions/checkout@v7
+      - run: rattle-check --proved .
+```
+
 ## Checksums
 
-The archive is verified before extraction. Versions listed in `checksums.txt` are pinned in the
+The archive is verified before extraction, and a cached toolchain is used only if it was installed from exactly the archive that is expected now (an archive-hash marker is checked on every cache hit, and the files are re-verified against `SHA256SUMS`). Versions listed in `checksums.txt` are pinned in the
 action itself. For a version not listed, the action falls back to the `.sha256` file published with
 the release and prints a warning; pass `sha256` to pin it yourself.
 

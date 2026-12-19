@@ -22,6 +22,10 @@ inputs:
     description: 'Install the Bazel version the toolchain was built with (checksum verified) and put it on PATH.'
     required: false
     default: 'true'
+  stdlib:
+    description: 'Prebuild the standard library (no proofs) so rattle-run, rattle-build and rattle-check work without --proved. Needs Bazel (install-bazel). Cached with the toolchain.'
+    required: false
+    default: 'false'
   cache:
     description: 'Cache the extracted toolchain with actions/cache.'
     required: false
@@ -52,13 +56,22 @@ runs:
         RUNNER_ARCH_NAME: ${{ runner.arch }}
       run: ${{ github.action_path }}/scripts/check-platform.sh
 
+    - name: Resolve the expected archive checksum
+      id: resolve
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_SHA256: ${{ inputs.sha256 }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: ${{ github.action_path }}/scripts/resolve-checksum.sh
+
     - name: Restore toolchain cache
       id: cache
       if: inputs.cache == 'true'
       uses: actions/cache@v6
       with:
         path: ${{ runner.tool_cache }}/rattle/${{ inputs.version }}
-        key: setup-rattle-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ inputs.sha256 }}
+        key: setup-rattle-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ steps.resolve.outputs.sha256 }}-std${{ inputs.stdlib }}-bz${{ inputs.install-bazel }}
 
     - name: Install Rattle toolchain
       id: install
@@ -68,6 +81,7 @@ runs:
         INPUT_SHA256: ${{ inputs.sha256 }}
         INPUT_REPOSITORY: ${{ inputs.repository }}
         INPUT_INSTALL_BAZEL: ${{ inputs.install-bazel }}
+        INPUT_STDLIB: ${{ inputs.stdlib }}
         INPUT_DOWNLOAD_URL: ${{ inputs.download-url }}
         INSTALL_ROOT: ${{ runner.tool_cache }}/rattle
         ACTION_PATH: ${{ github.action_path }}

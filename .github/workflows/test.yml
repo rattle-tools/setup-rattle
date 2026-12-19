@@ -41,6 +41,26 @@ jobs:
           bazel build //...
           test "$(bazel-bin/hello)" = "Hello from Rattle"
 
+  # The 0.2.0 archive ships rattle-run / rattle-build / rattle-check. stdlib: true prebuilds the standard library so that
+  # unproved builds need no further setup; --proved goes through Bazel. Requires the v0.2.0 release to be published.
+  consumer-cli:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          version: '0.2.0'
+          stdlib: 'true'
+      - name: Unproved build and run, announced as unproved
+        working-directory: tests/cli-fixtures
+        run: |
+          out=$(rattle-run hello.rs 2>&1); echo "$out"
+          grep -q "UNPROVED" <<<"$out"
+          test "$(rattle-run -q hello.rs)" = "Hello from Rattle!"
+      - name: Proof verification through the wrapper
+        working-directory: tests/cli-fixtures
+        run: rattle-check --proved verified
+
   bad-checksum:
     runs-on: ubuntu-24.04
     steps:

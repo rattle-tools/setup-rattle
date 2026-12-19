@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - unreleased
+- Supports toolchain 0.2.0 (its checksum is pinned once released); older versions are unchanged.
+- New input `stdlib`: prebuilds the standard library so the 0.2.0 wrappers work unproved without further setup.
+- Cache safety: the cache key includes the expected archive hash, and a cached tree is reused only if its archive-hash marker matches.
+- Image variants (slim, full, dev) are documented as container images; the action has no variant input.
+
 ## 1.0.3
 - Use the latest `actions/cache` (v6) inside the action, and `actions/checkout` v7 in the test workflow.
   No change to inputs or behavior.
