@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 - unreleased
+## 1.1.0 - 2026-12-19
 - Supports toolchain 0.2.0 (its checksum is pinned once released); older versions are unchanged.
 - New input `stdlib`: prebuilds the standard library so the 0.2.0 wrappers work unproved without further setup.
 - Cache safety: the cache key includes the expected archive hash, and a cached tree is reused only if its archive-hash marker matches.
