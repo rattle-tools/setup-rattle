@@ -92,8 +92,9 @@ if [ "${INPUT_STDLIB:-false}" = true ]; then
     command -v "$dest/bin/bazel" >/dev/null 2>&1 || [ "$install_bazel" = true ] || { echo "::error::stdlib=true needs Bazel (install-bazel: true)" >&2; exit 1; }
     echo "Building the standard library's code outputs (no proofs), used by rattle-run/rattle-build/rattle-check without --proved..."
     bz=$dest/bin/bazel; [ -x "$bz" ] || bz=bazel
-    (cd "$home/rattle" && "$bz" build --output_groups=code //library/core //library/os //library/access //library/heap //library/global //library/alloc //library/std)
-    bin=$(cd "$home/rattle" && "$bz" info bazel-bin)
+    # --nohome_rc: ~/.bazelrc carries the consumer override (rattle=this tree), which is invalid when rattle is itself the root module.
+    (cd "$home/rattle" && "$bz" --nohome_rc build --output_groups=code //library/core //library/os //library/access //library/heap //library/global //library/alloc //library/std)
+    bin=$(cd "$home/rattle" && "$bz" --nohome_rc info bazel-bin)
     for c in core os access heap global alloc std; do
       mkdir -p "$home/lib/std/$c" && cp -L "$bin/library/$c/$c".rt* "$home/lib/std/$c/"
     done
