@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1 - 2026-12-20
+- README: the usage example now uses `actions/checkout@v7` and toolchain `0.2.0`, and mentions `stdlib`. No change to the action itself.
+
 ## 1.1.0 - 2026-12-19
 - Supports toolchain 0.2.0 (its checksum is pinned once released); older versions are unchanged.
 - New input `stdlib`: prebuilds the standard library so the 0.2.0 wrappers work unproved without further setup.

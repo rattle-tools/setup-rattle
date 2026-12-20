@@ -8,12 +8,15 @@ releases. It avoids the 4-6 hour compiler bootstrap. Not affiliated with Anthrop
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v7
   - uses: rattle-tools/setup-rattle@v1
     with:
-      version: '0.1.0'
+      version: '0.2.0'
   - run: bazel build //...
 ```
+
+To use the toolchain's `rattle-run`, `rattle-build` and `rattle-check` commands (toolchain 0.2.0 and later) without further setup, add `stdlib: 'true'`; then
+`rattle-check hello.rs` compiles without checking proofs, and says so. Omitting `version` installs 0.1.0, the default of the `v1` action, so existing workflows do not change.
 
 Your `MODULE.bazel` needs only:
 
@@ -86,8 +89,8 @@ the release and prints a warning; pass `sha256` to pin it yourself.
 
 Tested locally: install script (checksum, idempotency, input validation, platform rejection) and a
 consumer project built in a clean Ubuntu 24.04 container. The composite wiring runs on a GitHub
-runner only via `.github/workflows/test.yml`, which requires the toolchain release `v0.1.0` to
-exist.
+runner by `.github/workflows/test.yml`, which downloads the toolchain releases `v0.1.0` and `v0.2.0`
+(the latter also exercises `stdlib` and the `rattle-run`/`rattle-check` wrappers on a runner).
 
 ## Marketplace
 
